@@ -1,0 +1,32 @@
+{
+  "name": "Le Transporteur VIP",
+  "short_name": "TransporteurVIP",
+  "description": "Reservation VIP Cotonou - Lome",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0b0b",
+  "theme_color": "#c8102e",
+  "icons": [
+    {
+      "src": "/LOGO_TRVIP_BLANC.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/LOGO_TRVIP_BLANC.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/LOGO_TRVIP_BLANC.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["travel", "transportation"],
+  "lang": "fr",
+  "orientation": "portrait"
+}

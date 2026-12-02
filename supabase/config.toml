@@ -1,0 +1,17 @@
+[project]
+id = ""
+
+[functions.send-email]
+verify_jwt = true
+
+[functions.kkiapay-webhook]
+verify_jwt = false
+
+[functions.expire-bookings]
+verify_jwt = false
+
+[functions.send-reminders]
+verify_jwt = false
+
+[functions.send-rating-invites]
+verify_jwt = false

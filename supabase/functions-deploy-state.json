@@ -1,0 +1,25 @@
+{
+  "projectId": "66578706",
+  "functions": {
+    "expire-bookings": {
+      "hasChanged": false,
+      "hash": "b2772d3512ee8edb6e9272e25d31b729a2b3ce836b414001a9b8205e3f32ad6d"
+    },
+    "kkiapay-webhook": {
+      "hasChanged": false,
+      "hash": "e9c3e09fcbe2233f6a069797f20d4bd08c38bd327c6945bc1ea2112825c57c7c"
+    },
+    "send-email": {
+      "hasChanged": false,
+      "hash": "97de81130e77ddb76563cac54bd0f74f14bb164997da3d1aca356079c65c134c"
+    },
+    "send-rating-invites": {
+      "hasChanged": false,
+      "hash": "0ef3bc45535a93faaacdc718f1c53fa6589c6e931ede40ef1f4d3a7ba2068222"
+    },
+    "send-reminders": {
+      "hasChanged": false,
+      "hash": "e3d31c84d1090e17a7748b1091d82efff5657c4d86e45579aca0a425e5517ff8"
+    }
+  }
+}

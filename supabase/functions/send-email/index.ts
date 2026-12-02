@@ -19,7 +19,41 @@ interface SendRequest {
 }
 
 const BRAND = "Le Transporteur VIP";
-const FROM = "Le Transporteur VIP <onboarding@resend.dev>";
+// Sender address. Override with EMAIL_FROM once the domain is verified in Resend
+// (e.g. "Le Transporteur VIP <reservations@letransporteurvip.com>").
+const FROM = Deno.env.get("EMAIL_FROM") || "Le Transporteur VIP <onboarding@resend.dev>";
+
+// Transport: "resend" (default, production) or "mailpit" (local dev: mails are
+// captured by Mailpit and never delivered). See docker-compose.yml.
+const TRANSPORT = (Deno.env.get("EMAIL_TRANSPORT") || "resend").toLowerCase();
+const MAILPIT_URL = Deno.env.get("MAILPIT_URL") || "http://host.docker.internal:8025";
+
+function parseAddress(addr: string): { Email: string; Name?: string } {
+  const m = addr.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  return m ? { Name: m[1] || undefined, Email: m[2] } : { Email: addr.trim() };
+}
+
+async function deliver(to: string, subject: string, html: string): Promise<{ ok: boolean; result: unknown }> {
+  if (TRANSPORT === "mailpit") {
+    const res = await fetch(`${MAILPIT_URL.replace(/\/$/, "")}/api/v1/send`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ From: parseAddress(FROM), To: [{ Email: to }], Subject: subject, HTML: html }),
+    });
+    const text = await res.text();
+    let result: unknown = text;
+    try { result = JSON.parse(text); } catch { /* keep raw text */ }
+    return { ok: res.ok, result };
+  }
+
+  const apiKey = Deno.env.get("RESEND_API_KEY");
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: FROM, to: [to], subject, html }),
+  });
+  return { ok: res.ok, result: await res.json() };
+}
 const WHATSAPP = "+229 66 25 61 18";
 const APP_URL = "https://letransporteurvip.com";
 
@@ -235,8 +269,7 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const apiKey = Deno.env.get("RESEND_API_KEY");
-    if (!apiKey) {
+    if (TRANSPORT !== "mailpit" && !Deno.env.get("RESEND_API_KEY")) {
       return new Response(JSON.stringify({ error: "RESEND_API_KEY not configured" }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -318,17 +351,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const resendRes = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ from: FROM, to: [to], subject, html }),
-    });
-
-    const resendBody = await resendRes.json();
-    const ok = resendRes.ok;
+    const { ok, result: resendBody } = await deliver(to, subject, html);
 
     await supabase.from("notifications").insert({
       channel: "email",

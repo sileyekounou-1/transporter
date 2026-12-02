@@ -1,0 +1,21 @@
+# Outils de développement local — NE PAS utiliser en production.
+#
+# Mailpit : faux serveur e-mail qui capture tous les mails envoyés
+# (rien n'est réellement délivré) et les affiche dans une interface web.
+#   Interface web + API HTTP : http://localhost:8025
+#   SMTP (si besoin)         : localhost:1025
+#
+# Démarrer : docker compose up -d
+# Arrêter  : docker compose down
+services:
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: transporteur-mailpit
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    environment:
+      MP_MAX_MESSAGES: 500
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
